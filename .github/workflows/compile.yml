@@ -1,0 +1,31 @@
+name: Compile LaTeX CV
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'main.tex'
+
+permissions:
+  contents: write
+
+jobs:
+  build_latex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Git repository
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX document
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          args: -pdf -jobname=CV -interaction=nonstopmode
+
+      - name: Commit updated CV.pdf
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add CV.pdf
+          git diff --staged --quiet || git commit -m "Auto-compile CV.pdf"
+          git push
